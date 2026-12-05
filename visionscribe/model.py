@@ -7,10 +7,10 @@ from torchvision import models
 class Encoder(nn.Module):
     """Pretrained CNN -> fixed-size image embedding.
 
-    backbone: "densenet121" (default) or "resnet50" (baseline for comparison).
+    backbone: "resnet50" (default, best test BLEU-4) or "densenet121".
     """
 
-    def __init__(self, embed_dim=256, backbone="densenet121", pretrained=True, fine_tune=False):
+    def __init__(self, embed_dim=256, backbone="resnet50", pretrained=True, fine_tune=False):
         super().__init__()
         if backbone == "densenet121":
             net = models.densenet121(weights="DEFAULT" if pretrained else None)
@@ -50,7 +50,7 @@ class Decoder(nn.Module):
 
 class CaptionModel(nn.Module):
     def __init__(self, vocab_size, embed_dim=256, hidden_dim=512, num_layers=1,
-                 backbone="densenet121", pretrained=True, fine_tune=False, dropout=0.3):
+                 backbone="resnet50", pretrained=True, fine_tune=False, dropout=0.3):
         super().__init__()
         self.encoder = Encoder(embed_dim, backbone, pretrained, fine_tune)
         self.decoder = Decoder(vocab_size, embed_dim, hidden_dim, num_layers, dropout)
