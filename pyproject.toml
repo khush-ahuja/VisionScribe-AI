@@ -1,0 +1,21 @@
+[project]
+name = "visionscribe"
+version = "1.0.0"
+description = "Image captioning with a CNN encoder and LSTM decoder, trained on Flickr8k"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["torch>=2.1", "torchvision>=0.16", "nltk>=3.8", "pillow>=10.0", "tqdm>=4.66"]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.35", "gTTS>=2.5"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]

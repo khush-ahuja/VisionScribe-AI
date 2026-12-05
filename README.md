@@ -1,6 +1,6 @@
 # VisionScribe AI
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/khush-ahuja/VisionScribe-AI/blob/main/colab_train.ipynb)
+[![tests](https://github.com/khush-ahuja/VisionScribe-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/khush-ahuja/VisionScribe-AI/actions/workflows/tests.yml) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/khush-ahuja/VisionScribe-AI/blob/main/colab_train.ipynb)
 
 Image captioning with a **CNN encoder and LSTM decoder** in PyTorch, trained on Flickr8k. Upload a photo and get a one-sentence description, optionally read aloud, which makes it useful for accessibility.
 
@@ -74,10 +74,17 @@ train.py       training loop with validation BLEU and early stopping
 evaluate.py    test-set BLEU and encoder comparison
 caption.py     command-line captioning
 app.py         Streamlit demo with optional text-to-speech
+tests/         CPU tests: vocabulary, split, BLEU, model shapes, greedy and beam decoding
 ```
+
+Run the tests with `pip install pytest && pytest` (no GPU or dataset needed; encoders are randomly initialised).
 
 ## Possible next steps
 
 - Add soft attention over spatial CNN features (Show, Attend and Tell)
 - Fine-tune the last encoder block with a lower learning rate
 - Train on Flickr30k or COCO for a larger vocabulary
+
+## License
+
+MIT

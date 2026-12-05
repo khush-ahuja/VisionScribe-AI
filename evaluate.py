@@ -1,7 +1,7 @@
 """Score trained checkpoints on the held-out Flickr8k test split.
 
-Example (compare DenseNet model against the ResNet-50 baseline):
-    python evaluate.py --data data/Flickr8k --runs runs/densenet121 runs/resnet50 --beam 3
+Example (compare the ResNet-50 model against DenseNet-121):
+    python evaluate.py --data data/Flickr8k --runs runs/resnet50 runs/densenet121 --beam 3
 Writes results/test_bleu.json and prints a comparison table.
 """
 import argparse
@@ -31,7 +31,7 @@ def load_run(run_dir, device):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data", default="data/Flickr8k")
-    p.add_argument("--runs", nargs="+", default=["runs/densenet121"])
+    p.add_argument("--runs", nargs="+", default=["runs/resnet50"])
     p.add_argument("--beam", type=int, default=3)
     p.add_argument("--batch-size", type=int, default=64)
     args = p.parse_args()

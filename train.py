@@ -1,8 +1,8 @@
 """Train the CNN + LSTM captioner on Flickr8k.
 
 Example:
-    python train.py --data data/Flickr8k --backbone densenet121 --epochs 15
-    python train.py --data data/Flickr8k --backbone resnet50 --out runs/resnet50   # baseline
+    python train.py --data data/Flickr8k --backbone resnet50 --out runs/resnet50
+    python train.py --data data/Flickr8k --backbone densenet121 --out runs/densenet121
 """
 import argparse
 import json
@@ -24,9 +24,9 @@ from visionscribe.vocab import END, START, Vocabulary
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--data", default="data/Flickr8k")
-    p.add_argument("--out", default="runs/densenet121")
-    p.add_argument("--backbone", default="densenet121", choices=["densenet121", "resnet50"])
-    p.add_argument("--epochs", type=int, default=15)
+    p.add_argument("--out", default="runs/resnet50")
+    p.add_argument("--backbone", default="resnet50", choices=["resnet50", "densenet121"])
+    p.add_argument("--epochs", type=int, default=12)
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--embed-dim", type=int, default=256)
