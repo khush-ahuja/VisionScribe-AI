@@ -7,7 +7,7 @@ from torchvision import models
 class Encoder(nn.Module):
     """Pretrained CNN -> fixed-size image embedding.
 
-    backbone: "resnet50" (default, best test BLEU-4) or "densenet121".
+    backbone: "resnet50" (default) or "densenet121".
     """
 
     def __init__(self, embed_dim=256, backbone="resnet50", pretrained=True, fine_tune=False):
