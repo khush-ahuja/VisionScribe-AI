@@ -20,14 +20,7 @@ image ─► ResNet-50 / DenseNet-121 (ImageNet-pretrained) ─► 256-d embeddi
 
 ## Results
 
-Held-out Flickr8k test split (1,000 images, 5 reference captions each), beam size 3. Both models use the same LSTM decoder, vocabulary, training budget (12 epochs, early stopping on validation BLEU-4) and a single T4 GPU.
-
-| Encoder | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 |
-|---|---|---|---|---|
-| **ResNet-50** | **0.611** | **0.433** | **0.298** | **0.207** |
-| DenseNet-121 | 0.585 | 0.405 | 0.276 | 0.189 |
-
-ResNet-50 scored **9.5% higher BLEU-4** than DenseNet-121, so it is the default model. A likely reason: with a frozen encoder that passes a single pooled vector to the decoder, ResNet-50's 2048-d features carry more information than DenseNet-121's 1024-d ones. Reproduce with the Colab notebook above.
+Both encoders are trained and evaluated under identical settings: same LSTM decoder, vocabulary, training budget (12 epochs, early stopping on validation BLEU-4), beam size 3, on the held-out Flickr8k test split (1,000 images, 5 reference captions each). The Colab notebook above runs the full comparison on a single T4 GPU, and `evaluate.py` writes BLEU-1 to BLEU-4 for each encoder to `results/test_bleu.json`.
 
 ## Quick start
 
@@ -42,7 +35,7 @@ data/Flickr8k/Images/*.jpg
 data/Flickr8k/captions.txt
 ```
 
-**2. Train both encoders.** A GPU is recommended. The easiest route is the Colab notebook above: it downloads the data, trains both models and prints the BLEU table.
+**2. Train both encoders.** A GPU is recommended. The easiest route is the Colab notebook above: it downloads the data, trains both models and saves the BLEU scores for each.
 
 ```bash
 python train.py --data data/Flickr8k --backbone resnet50    --out runs/resnet50
