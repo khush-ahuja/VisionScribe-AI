@@ -3,6 +3,7 @@
 Example:
     python train.py --data data/Flickr8k --backbone resnet50 --out runs/resnet50
     python train.py --data data/Flickr8k --backbone densenet121 --out runs/densenet121
+    python train.py --data data/Flickr8k --decoder attention --out runs/resnet50-attention
 """
 import argparse
 import json
@@ -26,6 +27,7 @@ def parse_args():
     p.add_argument("--data", default="data/Flickr8k")
     p.add_argument("--out", default="runs/resnet50")
     p.add_argument("--backbone", default="resnet50", choices=["resnet50", "densenet121"])
+    p.add_argument("--decoder", default="pooled", choices=["pooled", "attention"])
     p.add_argument("--epochs", type=int, default=12)
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--lr", type=float, default=3e-4)
@@ -36,6 +38,8 @@ def parse_args():
     p.add_argument("--no-pretrained", action="store_true", help="random-init CNN (for quick tests)")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--patience", type=int, default=3, help="early stop on val BLEU-4")
+    p.add_argument("--cache", action="store_true", help="keep resized training images in memory (about 1.2 GB)")
+    p.add_argument("--seed", type=int, default=0)
     return p.parse_args()
 
 
@@ -53,6 +57,7 @@ def evaluate_bleu(model, loader, captions, vocab, device, beam_size=1):
 def main():
     args = parse_args()
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    torch.manual_seed(args.seed)
     data, out = Path(args.data), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -62,7 +67,8 @@ def main():
     vocab.save(out / "vocab.json")
     print(f"device={device} | train={len(train_imgs)} val={len(val_imgs)} images | vocab={len(vocab)}")
 
-    train_dl = DataLoader(CaptionTrainSet(data / "Images", captions, train_imgs, vocab, train_transform()),
+    train_dl = DataLoader(CaptionTrainSet(data / "Images", captions, train_imgs, vocab, train_transform(),
+                                          cache_size=256 if args.cache else None),
                           batch_size=args.batch_size, shuffle=True, num_workers=args.workers,
                           collate_fn=collate_train, pin_memory=device == "cuda")
     val_dl = DataLoader(CaptionEvalSet(data / "Images", captions, val_imgs, eval_transform()),
@@ -70,7 +76,7 @@ def main():
 
     model = CaptionModel(len(vocab), args.embed_dim, args.hidden_dim,
                          backbone=args.backbone, pretrained=not args.no_pretrained,
-                         fine_tune=args.fine_tune).to(device)
+                         fine_tune=args.fine_tune, decoder=args.decoder).to(device)
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="max", factor=0.5, patience=1)
