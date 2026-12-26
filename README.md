@@ -6,14 +6,18 @@ Image captioning in PyTorch on Flickr8k: **what does attention add over a single
 
 ## Results
 
-1,000 held-out images, beam size 3, trained for up to 12 epochs on one T4 GPU (26 Dec 2026):
+1,000 held-out images, beam size 3, up to 12 epochs on one T4 GPU ([`results/test_bleu.json`](results/test_bleu.json), 27 Dec 2026):
 
-| Pooled decoder with | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 |
-|---|---|---|---|---|
-| **ResNet-50** | **0.609** | **0.432** | **0.298** | **0.206** |
-| DenseNet-121 | 0.583 | 0.402 | 0.273 | 0.186 |
+| System | BLEU-1 | BLEU-4 (95% CI) | CLIPScore |
+|---|---|---|---|
+| ResNet-50, pooled | 0.600 | 0.200 (0.187 to 0.213) | 0.660 |
+| DenseNet-121, pooled | 0.598 | 0.199 (0.186 to 0.211) | 0.650 |
+| **ResNet-50, attention** | **0.642** | **0.228 (0.214 to 0.242)** | **0.710** |
+| BLIP base, pretrained, no training here | 0.647 | 0.255 (0.238 to 0.272) | 0.734 |
 
-These two come from the version before the attention decoder, when batch norm in the "frozen" CNN was still updating during training. Both are being retrained on the current code, together with the attention model and the BLIP comparison, and this table will be replaced by that run.
+- **Attention helps, and the gain is not down to which images were drawn:** +0.029 BLEU-4 over the same encoder with one pooled vector (95% CI +0.017 to +0.041, paired by image). CLIPScore, which never sees the reference captions, moves the same way. The attention model also learns faster: its best epoch was the 4th, against the 8th for the pooled one.
+- **The encoder made no visible difference.** An earlier version of this repo put ResNet-50 ahead of DenseNet-121 by 0.206 to 0.186. After fixing a bug (batch norm in the "frozen" CNN kept updating) and retraining both, the gap is 0.001. One training run per model was not enough to support the first claim.
+- **It closes about half the BLEU-4 distance to BLIP,** a much larger model pretrained on millions of image-text pairs. BLIP is still ahead by 0.027 (95% CI 0.008 to 0.046).
 
 ## How it works
 
@@ -98,7 +102,7 @@ Run the tests with `pip install pytest && pytest` (no GPU or dataset needed; enc
 
 ## Limitations
 
-- **One training seed per model.** The intervals cover which test images were drawn, not how lucky the training run was. Treat small gaps between two trained models with care.
+- **One training seed per model.** The intervals cover which test images were drawn, not how lucky the training run was. The vanished encoder gap above shows how much that can matter. DenseNet-121 was also still improving when it reached the 12-epoch limit.
 - **Small vocabulary:** words seen fewer than 5 times in training become `<unk>`, so rare objects can't be named.
 - **BLIP saw far more data,** including web images and human-written COCO captions, and is a reference point, not a fair fight.
 - Captions can be confidently wrong. For accessibility use, a person should be able to report and correct them.
