@@ -11,7 +11,7 @@ from PIL import Image
 from caption import caption_image
 from evaluate import load_run
 
-RUN_DIR = "runs/resnet50"
+RUN_DIR = "runs/resnet50-attention"
 
 
 @st.cache_resource
