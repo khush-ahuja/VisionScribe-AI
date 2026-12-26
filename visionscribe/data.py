@@ -46,7 +46,9 @@ def load_captions(captions_file) -> dict[str, list[str]]:
 
 
 def split_images(images, val=1000, test=1000, seed=42):
-    """Deterministic 6000/1000/1000 split by image (no caption leakage)."""
+    """Deterministic split by image (no caption leakage): 1,000 val, 1,000 test, the rest train
+    (6,091 of Flickr8k's 8,091 images). This is not the original Flickr8k split file, so scores are close to
+    published ones but not directly comparable."""
     images = sorted(images)
     random.Random(seed).shuffle(images)
     return images[val + test:], images[:val], images[val:val + test]
