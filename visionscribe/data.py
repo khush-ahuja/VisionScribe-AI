@@ -53,19 +53,28 @@ def split_images(images, val=1000, test=1000, seed=42):
 
 
 class CaptionTrainSet(Dataset):
-    """One item per (image, caption) pair."""
+    """One item per (image, caption) pair.
 
-    def __init__(self, image_dir, captions, images, vocab, transform):
+    cache_size decodes and resizes every image once and keeps it in memory. Set it to the size the transform
+    resizes to first, and the crops are identical to reading from disk each time, only faster.
+    """
+
+    def __init__(self, image_dir, captions, images, vocab, transform, cache_size=None):
         self.image_dir = Path(image_dir)
+        self.cache = {n: self._read(n).resize((cache_size, cache_size), Image.BILINEAR)
+                      for n in images} if cache_size else None
         self.items = [(img, c) for img in images for c in captions[img]]
         self.vocab, self.transform = vocab, transform
+
+    def _read(self, name):
+        return Image.open(self.image_dir / name).convert("RGB")
 
     def __len__(self):
         return len(self.items)
 
     def __getitem__(self, i):
         img, cap = self.items[i]
-        x = self.transform(Image.open(self.image_dir / img).convert("RGB"))
+        x = self.transform(self.cache[img] if self.cache else self._read(img))
         return x, torch.tensor(self.vocab.encode(cap))
 
 
